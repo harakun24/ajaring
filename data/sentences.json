@@ -1,0 +1,427 @@
+{
+  "version": 1,
+  "language": "en",
+  "translationLanguage": "id",
+  "sentences": [
+    {
+      "id": "easy-001",
+      "level": "easy",
+      "topic": "At the bakery",
+      "text": "The young baker carefully placed warm bread on the wooden shelf, and she thanked the customer.",
+      "translation": "Pembuat roti muda itu dengan hati-hati meletakkan roti hangat di rak kayu, lalu ia berterima kasih kepada pelanggan."
+    },
+    {
+      "id": "easy-002",
+      "level": "easy",
+      "topic": "Pets",
+      "text": "A playful puppy happily chased a yellow ball across the garden while it followed its owner.",
+      "translation": "Anak anjing yang ceria itu dengan gembira mengejar bola kuning melintasi taman sambil mengikuti pemiliknya."
+    },
+    {
+      "id": "easy-003",
+      "level": "easy",
+      "topic": "Neighborhood",
+      "text": "Our friendly neighbor quickly repaired the broken gate beside the house because it blocked the path.",
+      "translation": "Tetangga kami yang ramah segera memperbaiki gerbang rusak di samping rumah karena gerbang itu menghalangi jalan."
+    },
+    {
+      "id": "easy-004",
+      "level": "easy",
+      "topic": "Reading",
+      "text": "The little girl quietly read an interesting story under the tree, and she laughed at the ending.",
+      "translation": "Gadis kecil itu membaca cerita menarik dengan tenang di bawah pohon, lalu ia tertawa saat mencapai bagian akhir."
+    },
+    {
+      "id": "easy-005",
+      "level": "easy",
+      "topic": "Travel",
+      "text": "A tired driver slowly parked the blue car near the station, but he left his bag inside.",
+      "translation": "Pengemudi yang lelah itu memarkir mobil biru secara perlahan di dekat stasiun, tetapi ia meninggalkan tasnya di dalam."
+    },
+    {
+      "id": "easy-006",
+      "level": "easy",
+      "topic": "Farm",
+      "text": "The careful farmer gently fed the hungry goats in the barn while they waited for fresh water.",
+      "translation": "Petani yang teliti itu memberi makan kambing-kambing lapar dengan lembut di dalam lumbung sementara mereka menunggu air segar."
+    },
+    {
+      "id": "easy-007",
+      "level": "easy",
+      "topic": "Family",
+      "text": "My younger brother eagerly carried a heavy box into the kitchen, and he placed it beside the table.",
+      "translation": "Adik laki-lakiku dengan antusias membawa kotak berat ke dapur, lalu ia meletakkannya di samping meja."
+    },
+    {
+      "id": "easy-008",
+      "level": "easy",
+      "topic": "Shopping",
+      "text": "The cheerful shopkeeper politely greeted each visitor at the door, although she felt nervous.",
+      "translation": "Penjaga toko yang ceria itu menyapa setiap pengunjung dengan sopan di pintu, meskipun ia merasa gugup."
+    },
+    {
+      "id": "easy-009",
+      "level": "easy",
+      "topic": "Beach",
+      "text": "A bright kite suddenly drifted above the quiet beach while we watched it from the sand.",
+      "translation": "Layang-layang cerah itu tiba-tiba melayang di atas pantai yang tenang sementara kami mengamatinya dari pasir."
+    },
+    {
+      "id": "easy-010",
+      "level": "easy",
+      "topic": "School",
+      "text": "The small team proudly finished its simple project before lunch, and they celebrated in the courtyard.",
+      "translation": "Tim kecil itu dengan bangga menyelesaikan proyek sederhananya sebelum makan siang, lalu mereka merayakannya di halaman."
+    },
+    {
+      "id": "easy-011",
+      "level": "easy",
+      "topic": "Health",
+      "text": "The patient doctor calmly explained the new medicine to her visitor, but he still had questions.",
+      "translation": "Dokter yang sabar itu menjelaskan obat baru dengan tenang kepada pengunjungnya, tetapi laki-laki itu masih memiliki pertanyaan."
+    },
+    {
+      "id": "easy-012",
+      "level": "easy",
+      "topic": "Garden",
+      "text": "Our curious cat silently watched a tiny lizard behind the flowerpot while it moved.",
+      "translation": "Kucing kami yang penasaran diam-diam mengamati kadal kecil di belakang pot bunga saat hewan itu bergerak."
+    },
+    {
+      "id": "easy-013",
+      "level": "easy",
+      "topic": "Repair",
+      "text": "The honest mechanic carefully checked the old engine in the garage, and he found a loose wire.",
+      "translation": "Montir yang jujur itu memeriksa mesin tua dengan cermat di garasi, lalu ia menemukan kabel yang longgar."
+    },
+    {
+      "id": "easy-014",
+      "level": "easy",
+      "topic": "Library",
+      "text": "A kind librarian gladly showed the young reader a useful map near the entrance because she asked for help.",
+      "translation": "Pustakawan yang baik hati dengan senang hati menunjukkan peta berguna kepada pembaca muda di dekat pintu masuk karena ia meminta bantuan."
+    },
+    {
+      "id": "easy-015",
+      "level": "easy",
+      "topic": "Lunch",
+      "text": "The hungry child eagerly opened his lunchbox on the bench, but he shared the sandwich with his friend.",
+      "translation": "Anak yang lapar itu dengan antusias membuka kotak bekalnya di bangku, tetapi ia berbagi roti lapis dengan temannya."
+    },
+    {
+      "id": "easy-016",
+      "level": "easy",
+      "topic": "Art",
+      "text": "The local artist neatly painted a colorful sign beside the café, and she cleaned her brushes afterward.",
+      "translation": "Seniman setempat mengecat papan berwarna-warni dengan rapi di samping kafe, lalu ia membersihkan kuasnya setelah itu."
+    },
+    {
+      "id": "easy-017",
+      "level": "easy",
+      "topic": "Airport",
+      "text": "An excited traveler quickly folded the warm jacket into her suitcase while the train waited outside.",
+      "translation": "Pelancong yang bersemangat itu dengan cepat melipat jaket hangat ke dalam kopernya sementara kereta menunggu di luar."
+    },
+    {
+      "id": "easy-018",
+      "level": "easy",
+      "topic": "Swimming",
+      "text": "The brave swimmer confidently crossed the cold pool with his coach, although he felt tired.",
+      "translation": "Perenang pemberani itu menyeberangi kolam dingin dengan penuh percaya diri bersama pelatihnya, meskipun ia merasa lelah."
+    },
+    {
+      "id": "easy-019",
+      "level": "easy",
+      "topic": "Classroom",
+      "text": "The quiet student thoughtfully answered the easy question during class, and she smiled at her teacher.",
+      "translation": "Murid yang pendiam itu menjawab pertanyaan mudah dengan penuh pertimbangan selama pelajaran, lalu ia tersenyum kepada gurunya."
+    },
+    {
+      "id": "easy-020",
+      "level": "easy",
+      "topic": "Countryside",
+      "text": "A gentle horse slowly walked through the open field while it followed the farmer.",
+      "translation": "Seekor kuda jinak berjalan perlahan melewati padang terbuka sambil mengikuti petani."
+    },
+    {
+      "id": "intermediate-001",
+      "level": "intermediate",
+      "topic": "Photography",
+      "text": "Although the morning fog covered the valley, the photographer patiently waited beside the river until the distant mountains appeared, and he captured their outline.",
+      "translation": "Meskipun kabut pagi menyelimuti lembah, fotografer itu dengan sabar menunggu di tepi sungai sampai pegunungan yang jauh terlihat, lalu ia mengabadikan garis bentuknya."
+    },
+    {
+      "id": "intermediate-002",
+      "level": "intermediate",
+      "topic": "Cooking",
+      "text": "The inventive chef adjusted the spicy recipe carefully in the kitchen, and she served it after the guests had arrived.",
+      "translation": "Koki yang kreatif itu menyesuaikan resep pedas dengan cermat di dapur, lalu menyajikannya setelah para tamu tiba."
+    },
+    {
+      "id": "intermediate-003",
+      "level": "intermediate",
+      "topic": "Research",
+      "text": "Because the initial results seemed unreliable, the young scientist repeated the experiment twice in the laboratory while her assistant recorded every change.",
+      "translation": "Karena hasil awal tampak tidak dapat diandalkan, ilmuwan muda itu mengulangi percobaan dua kali di laboratorium sementara asistennya mencatat setiap perubahan."
+    },
+    {
+      "id": "intermediate-004",
+      "level": "intermediate",
+      "topic": "Cycling",
+      "text": "The experienced cyclist cautiously approached the steep bridge, but he crossed it smoothly after his teammate checked the surface.",
+      "translation": "Pesepeda berpengalaman itu mendekati jembatan curam dengan hati-hati, tetapi ia berhasil melewatinya dengan lancar setelah rekan setimnya memeriksa permukaannya."
+    },
+    {
+      "id": "intermediate-005",
+      "level": "intermediate",
+      "topic": "Theatre",
+      "text": "While the nervous actor waited behind the heavy curtain, she repeatedly reviewed her lines and listened for the orchestra.",
+      "translation": "Saat aktor yang gugup menunggu di balik tirai berat, ia berulang kali meninjau dialognya dan mendengarkan orkestra."
+    },
+    {
+      "id": "intermediate-006",
+      "level": "intermediate",
+      "topic": "Conservation",
+      "text": "The dedicated volunteers carefully moved several injured birds into a sheltered enclosure because the sudden storm threatened their nests.",
+      "translation": "Para sukarelawan yang berdedikasi memindahkan beberapa burung yang terluka dengan hati-hati ke kandang terlindung karena badai mendadak mengancam sarang mereka."
+    },
+    {
+      "id": "intermediate-007",
+      "level": "intermediate",
+      "topic": "Architecture",
+      "text": "The architect confidently presented a practical design to the committee, although she revised its expensive materials before the meeting.",
+      "translation": "Arsitek itu mempresentasikan desain praktis kepada komite dengan percaya diri, meskipun ia merevisi bahan-bahannya yang mahal sebelum rapat."
+    },
+    {
+      "id": "intermediate-008",
+      "level": "intermediate",
+      "topic": "Navigation",
+      "text": "When the old compass stopped working, our guide calmly studied the cloudy sky and led us toward a safer trail.",
+      "translation": "Ketika kompas tua itu berhenti berfungsi, pemandu kami dengan tenang mempelajari langit berawan dan memimpin kami menuju jalur yang lebih aman."
+    },
+    {
+      "id": "intermediate-009",
+      "level": "intermediate",
+      "topic": "Journalism",
+      "text": "The persistent reporter discreetly questioned the local official outside the courthouse, but he refused to discuss the confidential document.",
+      "translation": "Wartawan yang gigih itu diam-diam menanyai pejabat setempat di luar gedung pengadilan, tetapi pejabat itu menolak membahas dokumen rahasia tersebut."
+    },
+    {
+      "id": "intermediate-010",
+      "level": "intermediate",
+      "topic": "Music",
+      "text": "Since the original recording sounded unusually distant, the careful engineer gradually adjusted the microphone settings in the studio while the singer repeated the chorus, and she listened closely.",
+      "translation": "Karena rekaman aslinya terdengar sangat jauh, teknisi yang teliti itu secara bertahap menyesuaikan pengaturan mikrofon di studio sementara penyanyi mengulang bagian reff, dan ia mendengarkannya dengan saksama."
+    },
+    {
+      "id": "intermediate-011",
+      "level": "intermediate",
+      "topic": "Education",
+      "text": "The thoughtful lecturer clearly illustrated a difficult concept with a simple diagram, and her students discussed it after the session.",
+      "translation": "Dosen yang bijaksana itu menjelaskan konsep sulit dengan jelas menggunakan diagram sederhana, lalu para mahasiswanya membahasnya setelah sesi berakhir."
+    },
+    {
+      "id": "intermediate-012",
+      "level": "intermediate",
+      "topic": "Wildlife",
+      "text": "Although the rare leopard moved silently through the forest, the researchers eventually detected its tracks near a shallow stream.",
+      "translation": "Meskipun macan tutul langka itu bergerak tanpa suara melewati hutan, para peneliti akhirnya menemukan jejaknya di dekat sungai kecil yang dangkal."
+    },
+    {
+      "id": "intermediate-013",
+      "level": "intermediate",
+      "topic": "Business",
+      "text": "The cautious manager reviewed the unexpected proposal thoroughly before she forwarded it to the board, because the financial risks remained unclear.",
+      "translation": "Manajer yang berhati-hati itu meninjau proposal tak terduga secara menyeluruh sebelum meneruskannya kepada dewan, karena risiko keuangannya masih belum jelas."
+    },
+    {
+      "id": "intermediate-014",
+      "level": "intermediate",
+      "topic": "Astronomy",
+      "text": "As the bright comet slowly emerged above the horizon, the amateur astronomers eagerly photographed it from a quiet hill outside town.",
+      "translation": "Saat komet terang itu perlahan muncul di atas cakrawala, para astronom amatir dengan antusias memotretnya dari bukit yang tenang di luar kota."
+    },
+    {
+      "id": "intermediate-015",
+      "level": "intermediate",
+      "topic": "Craft",
+      "text": "The skilled carpenter measured each narrow panel precisely in his workshop, yet he discovered that one wooden frame was slightly uneven.",
+      "translation": "Tukang kayu terampil itu mengukur setiap panel sempit dengan presisi di bengkelnya, tetapi ia mendapati satu bingkai kayu sedikit tidak rata."
+    },
+    {
+      "id": "intermediate-016",
+      "level": "intermediate",
+      "topic": "Emergency",
+      "text": "When the alarm sounded unexpectedly, the calm supervisor guided every visitor toward the nearest exit while her colleague contacted the security team.",
+      "translation": "Ketika alarm berbunyi tanpa diduga, pengawas yang tenang itu mengarahkan setiap pengunjung menuju pintu keluar terdekat sementara rekannya menghubungi tim keamanan."
+    },
+    {
+      "id": "intermediate-017",
+      "level": "intermediate",
+      "topic": "Botany",
+      "text": "The botanist carefully compared several unusual leaves beneath the glass roof, and she identified a resilient species from the coastal region.",
+      "translation": "Ahli botani itu membandingkan beberapa daun yang tidak biasa dengan cermat di bawah atap kaca, lalu mengidentifikasi spesies tangguh dari wilayah pesisir."
+    },
+    {
+      "id": "intermediate-018",
+      "level": "intermediate",
+      "topic": "Community",
+      "text": "Because the public garden had become neglected, the neighborhood group enthusiastically restored its damaged benches and planted fresh flowers along the pathway.",
+      "translation": "Karena taman umum itu telantar, kelompok warga dengan antusias memulihkan bangku-bangkunya yang rusak dan menanam bunga segar di sepanjang jalan setapak."
+    },
+    {
+      "id": "intermediate-019",
+      "level": "intermediate",
+      "topic": "Shipping",
+      "text": "The warehouse clerk carefully checked the fragile packages against the digital list, but she noticed that one parcel had been placed on the wrong shelf.",
+      "translation": "Petugas gudang memeriksa paket-paket rapuh dengan cermat berdasarkan daftar digital, tetapi ia menyadari satu paket telah diletakkan di rak yang salah."
+    },
+    {
+      "id": "intermediate-020",
+      "level": "intermediate",
+      "topic": "History",
+      "text": "After the museum opened its restored gallery, visitors eagerly examined the ancient tools behind protective glass while the guide explained their origins.",
+      "translation": "Setelah museum membuka galeri yang telah dipugar, para pengunjung dengan antusias memeriksa perkakas kuno di balik kaca pelindung sementara pemandu menjelaskan asal-usulnya."
+    },
+    {
+      "id": "advanced-001",
+      "level": "advanced",
+      "topic": "Archaeology",
+      "text": "Had the excavation team documented the fragile pottery more systematically, it might have reconstructed the burial site before the seasonal floods reached the valley.",
+      "translation": "Seandainya tim penggalian mendokumentasikan tembikar rapuh itu dengan lebih sistematis, mereka mungkin dapat merekonstruksi lokasi pemakaman sebelum banjir musiman mencapai lembah."
+    },
+    {
+      "id": "advanced-002",
+      "level": "advanced",
+      "topic": "Public policy",
+      "text": "Although the proposal appeared economically attractive, the independent analyst cautiously challenged its assumptions because they overlooked the long-term costs of relocation.",
+      "translation": "Meskipun proposal itu tampak menarik secara ekonomi, analis independen tersebut dengan hati-hati mempertanyakan asumsi-asumsinya karena asumsi itu mengabaikan biaya relokasi jangka panjang."
+    },
+    {
+      "id": "advanced-003",
+      "level": "advanced",
+      "topic": "Medicine",
+      "text": "Having reviewed the preliminary evidence in detail, the specialist cautiously recommended a different treatment, yet she acknowledged that further trials were necessary.",
+      "translation": "Setelah meninjau bukti awal secara terperinci, dokter spesialis itu dengan hati-hati merekomendasikan pengobatan berbeda, tetapi ia mengakui bahwa uji lanjutan masih diperlukan."
+    },
+    {
+      "id": "advanced-004",
+      "level": "advanced",
+      "topic": "Engineering",
+      "text": "Were the suspension cables exposed continuously to corrosive seawater, the bridge would deteriorate rapidly unless engineers applied a more durable protective coating, even though they had scheduled regular inspections.",
+      "translation": "Seandainya kabel suspensi terus-menerus terpapar air laut yang korosif, jembatan itu akan cepat rusak kecuali para insinyur menerapkan lapisan pelindung yang lebih tahan lama, meskipun mereka telah menjadwalkan pemeriksaan rutin."
+    },
+    {
+      "id": "advanced-005",
+      "level": "advanced",
+      "topic": "Literature",
+      "text": "The novelist subtly contrasted the protagonist’s public confidence with her private uncertainty, and this tension gradually reshaped the reader’s interpretation of the final chapter.",
+      "translation": "Sang novelis secara halus mempertentangkan kepercayaan diri tokoh utama di depan umum dengan keraguan pribadinya, dan ketegangan ini perlahan mengubah penafsiran pembaca terhadap bab terakhir."
+    },
+    {
+      "id": "advanced-006",
+      "level": "advanced",
+      "topic": "Climate",
+      "text": "Because the regional forecasts had underestimated the intensity of the monsoon, local officials urgently redirected supplies toward communities along the vulnerable coastline, where they had established temporary shelters.",
+      "translation": "Karena prakiraan regional telah meremehkan intensitas monsun, para pejabat setempat segera mengalihkan persediaan ke masyarakat di sepanjang garis pantai yang rentan, tempat mereka telah mendirikan tempat penampungan sementara."
+    },
+    {
+      "id": "advanced-007",
+      "level": "advanced",
+      "topic": "Economics",
+      "text": "Rarely does a volatile market reward investors who react impulsively to every headline, especially when they disregard the underlying performance of the companies involved.",
+      "translation": "Pasar yang bergejolak jarang memberi imbalan kepada investor yang bereaksi gegabah terhadap setiap berita utama, terutama ketika mereka mengabaikan kinerja mendasar perusahaan terkait."
+    },
+    {
+      "id": "advanced-008",
+      "level": "advanced",
+      "topic": "Design",
+      "text": "The designer deliberately preserved the building’s historic façade while discreetly integrating modern ventilation beneath its ornate wooden panels, which visitors admired.",
+      "translation": "Perancang itu sengaja mempertahankan fasad bersejarah bangunan tersebut sambil secara tersamar memadukan ventilasi modern di balik panel kayunya yang berornamen, yang dikagumi para pengunjung."
+    },
+    {
+      "id": "advanced-009",
+      "level": "advanced",
+      "topic": "Diplomacy",
+      "text": "Despite the delegates’ increasingly tense exchanges, the mediator patiently identified a narrow area of agreement and guided both parties toward a workable compromise, but they hesitated before signing the agreement.",
+      "translation": "Meskipun pertukaran pendapat para delegasi semakin tegang, mediator itu dengan sabar menemukan ruang kesepakatan yang terbatas dan mengarahkan kedua pihak menuju kompromi yang dapat dijalankan, tetapi mereka ragu sebelum menandatangani kesepakatan."
+    },
+    {
+      "id": "advanced-010",
+      "level": "advanced",
+      "topic": "Marine biology",
+      "text": "The researchers had scarcely reached the remote reef when an unusually strong current carried their equipment beyond the marked boundary, forcing them to retreat.",
+      "translation": "Para peneliti baru saja mencapai terumbu karang terpencil ketika arus yang luar biasa kuat membawa peralatan mereka melewati batas yang ditandai, sehingga mereka terpaksa mundur."
+    },
+    {
+      "id": "advanced-011",
+      "level": "advanced",
+      "topic": "Law",
+      "text": "Unless the witness revises her contradictory statement promptly, the defense may question its credibility during the hearing, although the judge has requested further clarification.",
+      "translation": "Kecuali saksi itu segera merevisi pernyataannya yang saling bertentangan, pihak pembela dapat mempertanyakan kredibilitasnya selama sidang, meskipun hakim telah meminta penjelasan tambahan."
+    },
+    {
+      "id": "advanced-012",
+      "level": "advanced",
+      "topic": "Linguistics",
+      "text": "By examining how speakers unconsciously adapt their vocabulary to different social settings, the linguist gradually uncovered a pattern, and she compared it with earlier surveys that had overlooked the same clue.",
+      "translation": "Dengan meneliti bagaimana penutur secara tidak sadar menyesuaikan kosakata mereka dengan lingkungan sosial yang berbeda, ahli linguistik itu perlahan menemukan sebuah pola, lalu ia membandingkannya dengan survei terdahulu yang melewatkan petunjuk yang sama."
+    },
+    {
+      "id": "advanced-013",
+      "level": "advanced",
+      "topic": "Energy",
+      "text": "Not only did the engineers improve the turbine’s efficiency, but they also reduced its maintenance requirements by redesigning the internal cooling system.",
+      "translation": "Para insinyur tidak hanya meningkatkan efisiensi turbin, tetapi juga mengurangi kebutuhan perawatannya dengan merancang ulang sistem pendingin internal."
+    },
+    {
+      "id": "advanced-014",
+      "level": "advanced",
+      "topic": "Art restoration",
+      "text": "The conservator gently removed the discolored varnish from the portrait, while she monitored each delicate layer to prevent irreversible damage.",
+      "translation": "Konservator itu dengan lembut mengangkat pernis yang berubah warna dari potret tersebut, sementara ia memantau setiap lapisan halus untuk mencegah kerusakan yang tidak dapat dipulihkan."
+    },
+    {
+      "id": "advanced-015",
+      "level": "advanced",
+      "topic": "Technology",
+      "text": "If the developers had encrypted the archived records before transferring them to the external drive, the confidential files would not have remained vulnerable during transit.",
+      "translation": "Seandainya para pengembang mengenkripsi catatan arsip sebelum memindahkannya ke kandar eksternal, berkas rahasia itu tidak akan tetap rentan selama proses pemindahan."
+    },
+    {
+      "id": "advanced-016",
+      "level": "advanced",
+      "topic": "Psychology",
+      "text": "Although the participant responded confidently to the initial questionnaire, she later described several subtle concerns that the researchers had not anticipated.",
+      "translation": "Meskipun peserta itu menjawab kuesioner awal dengan percaya diri, ia kemudian menjelaskan beberapa kekhawatiran halus yang tidak diperkirakan para peneliti."
+    },
+    {
+      "id": "advanced-017",
+      "level": "advanced",
+      "topic": "Urban planning",
+      "text": "Having evaluated the district’s limited drainage capacity, the planning committee cautiously postponed construction until the revised proposal addressed the neighborhood’s recurring floods, and it recommended additional channels for nearby homes.",
+      "translation": "Setelah mengevaluasi kapasitas drainase distrik yang terbatas, komite perencanaan dengan hati-hati menunda pembangunan sampai proposal revisi menangani banjir berulang di lingkungan tersebut, lalu komite itu merekomendasikan saluran tambahan untuk rumah-rumah di sekitarnya."
+    },
+    {
+      "id": "advanced-018",
+      "level": "advanced",
+      "topic": "Exploration",
+      "text": "Only after the dense clouds had dispersed did the expedition team clearly recognize the narrow passage beneath the northern cliff, which their map had omitted.",
+      "translation": "Baru setelah awan tebal menghilang, tim ekspedisi dapat mengenali dengan jelas celah sempit di bawah tebing utara, yang tidak tercantum pada peta mereka."
+    },
+    {
+      "id": "advanced-019",
+      "level": "advanced",
+      "topic": "Ethics",
+      "text": "The committee unanimously rejected the seemingly efficient shortcut because it would have compromised patient privacy, even if the immediate benefits appeared substantial, and it demanded stronger safeguards for patients.",
+      "translation": "Komite dengan suara bulat menolak jalan pintas yang tampak efisien itu karena tindakan tersebut akan mengorbankan privasi pasien, sekalipun manfaat langsungnya terlihat besar, dan komite itu menuntut perlindungan yang lebih kuat bagi pasien."
+    },
+    {
+      "id": "advanced-020",
+      "level": "advanced",
+      "topic": "Cultural heritage",
+      "text": "Had the village council acted more decisively, it could have protected the deteriorating archive from illegal collectors, but its response remained frustratingly slow.",
+      "translation": "Seandainya dewan desa bertindak lebih tegas, mereka dapat melindungi arsip yang memburuk dari para kolektor ilegal, tetapi tanggapan mereka tetap sangat lambat."
+    }
+  ]
+}

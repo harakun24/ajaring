@@ -9,13 +9,27 @@
     <meta
       name="description"
       content="A personal English learning library with daily sentences, vocabulary cards, and quizzes." />
-    <title>Daily English — Learn in context</title>
+    <title>Daily English — by Bista</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
       rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css?v=12" />
+    <link rel="stylesheet" href="styles.css?v=16" />
+    <script>
+      (() => {
+        try {
+          const saved = JSON.parse(localStorage.getItem('daily-english-theme') || '{}');
+          const mode = saved.mode || 'light';
+          const resolved = mode === 'system'
+            ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+            : mode;
+          document.documentElement.dataset.theme = resolved;
+          document.documentElement.dataset.themeMode = mode;
+          document.documentElement.dataset.accent = saved.accent || 'emerald';
+        } catch {}
+      })();
+    </script>
   </head>
   <body>
     <div class="shell">
@@ -24,7 +38,7 @@
           <div class="brand-mark">d.</div>
           <div>
             <div class="brand-name">Daily English</div>
-            <div class="brand-sub">Sinau ala Bista</div>
+            <div class="brand-sub">by Bista</div>
           </div>
         </div>
 
@@ -142,9 +156,14 @@
             <span id="statusText">Loading your sentence library…</span>
           </div>
           <div class="utility-right">
-            <div class="streak-pill" title="Daily visit streak">
+            <button
+              class="streak-pill"
+              id="streakPillBtn"
+              type="button"
+              data-open-streak
+              title="Lihat kalender daily streak">
               🔥 <strong id="streakCountPill">0</strong><span>day streak</span>
-            </div>
+            </button>
             <div class="date-pill" id="todayLabel"></div>
           </div>
         </header>
@@ -204,9 +223,14 @@
                   <div class="stat">
                     <strong id="statDays">0</strong><span>LEARNING DAYS</span>
                   </div>
-                  <div class="stat stat-streak">
+                  <button
+                    class="stat stat-streak"
+                    id="statStreakBtn"
+                    type="button"
+                    data-open-streak
+                    title="Lihat kalender daily streak">
                     <strong id="statStreak">0</strong><span>DAILY STREAK</span>
-                  </div>
+                  </button>
                 </div>
               </section>
 
@@ -241,6 +265,22 @@
                 </p>
               </div>
               <button class="secondary" id="exportBtn">↓ Export backup</button>
+            </div>
+            <div
+              class="collection-summary"
+              aria-label="Ringkasan progres kosakata">
+              <div class="summary-card">
+                <strong id="vocabTotalCount">0</strong>
+                <span>Total Kosakata</span>
+                <small>Keseluruhan kata &amp; frasa diperoleh</small>
+              </div>
+              <div class="summary-card is-today">
+                <strong id="vocabTodayCount">+0</strong>
+                <span>Penambahan Hari Ini</span>
+                <small id="vocabTodayNote"
+                  >Belum ada kosakata baru hari ini</small
+                >
+              </div>
             </div>
             <div class="toolbar">
               <label class="search">
@@ -290,6 +330,22 @@
               <button class="secondary" id="exportSentencesBtn">
                 ↓ Export sentences
               </button>
+            </div>
+            <div
+              class="collection-summary"
+              aria-label="Ringkasan progres kalimat">
+              <div class="summary-card">
+                <strong id="sentenceTotalCount">0</strong>
+                <span>Total Kalimat</span>
+                <small>Keseluruhan kalimat diperoleh</small>
+              </div>
+              <div class="summary-card is-today">
+                <strong id="sentenceTodayCount">+0</strong>
+                <span>Penambahan Hari Ini</span>
+                <small id="sentenceTodayNote"
+                  >Belum ada kalimat baru hari ini</small
+                >
+              </div>
             </div>
             <div class="toolbar">
               <label class="search">
@@ -562,6 +618,33 @@
           </div>
         </div>
         <div class="settings-section">
+          <h3>Appearance &amp; theme</h3>
+          <p class="panel-desc">
+            Pilih mode tampilan (Light / Dark) dan warna aksen aplikasi.
+          </p>
+          <div class="theme-controls">
+            <div class="theme-control-group">
+              <span class="profile-label">Mode tampilan</span>
+              <div class="theme-mode-group" role="group" aria-label="Theme mode">
+                <button type="button" class="theme-mode-btn" data-theme-mode="light">☀️ Light</button>
+                <button type="button" class="theme-mode-btn" data-theme-mode="dark">🌙 Dark</button>
+                <button type="button" class="theme-mode-btn" data-theme-mode="system">💻 System</button>
+              </div>
+            </div>
+            <div class="theme-control-group">
+              <span class="profile-label">Aksen warna</span>
+              <div class="accent-swatches" role="group" aria-label="Accent color">
+                <button type="button" class="accent-swatch" data-accent-choice="emerald" title="Emerald" aria-label="Emerald"></button>
+                <button type="button" class="accent-swatch" data-accent-choice="blue" title="Ocean Blue" aria-label="Ocean Blue"></button>
+                <button type="button" class="accent-swatch" data-accent-choice="violet" title="Violet" aria-label="Violet"></button>
+                <button type="button" class="accent-swatch" data-accent-choice="amber" title="Amber" aria-label="Amber"></button>
+                <button type="button" class="accent-swatch" data-accent-choice="rose" title="Rose" aria-label="Rose"></button>
+                <button type="button" class="accent-swatch" data-accent-choice="teal" title="Teal" aria-label="Teal"></button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="settings-section">
           <h3>Sentence &amp; dictionary services</h3>
           <div id="providerList"></div>
           <div class="provider-test-row">
@@ -706,9 +789,74 @@
         </div>
       </div>
     </div>
+    <div
+      class="overlay"
+      id="streakOverlay"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="streakModalTitle">
+      <div class="modal">
+        <button
+          class="modal-close"
+          data-close="streakOverlay"
+          aria-label="Close">
+          ×
+        </button>
+        <div class="eyebrow">Daily Activity</div>
+        <h2 id="streakModalTitle">Day Streak Calendar</h2>
+        <p class="modal-sub">
+          Pantau hari aktif belajar (On) dan hari yang terlewat (Skip day).
+        </p>
+        <div class="streak-summary-grid">
+          <div class="streak-mini-stat is-current">
+            <strong id="streakCalCurrent">0</strong>
+            <span>Streak saat ini</span>
+          </div>
+          <div class="streak-mini-stat">
+            <strong id="streakCalLongest">0</strong>
+            <span>Streak terbaik</span>
+          </div>
+          <div class="streak-mini-stat">
+            <strong id="streakCalTotalDays">0</strong>
+            <span>Total hari aktif</span>
+          </div>
+        </div>
+        <div class="streak-cal-header">
+          <button
+            type="button"
+            class="secondary small streak-cal-nav"
+            id="streakCalPrevBtn"
+            aria-label="Bulan sebelumnya">
+            ‹
+          </button>
+          <strong id="streakCalMonthLabel">December 2026</strong>
+          <button
+            type="button"
+            class="secondary small streak-cal-nav"
+            id="streakCalNextBtn"
+            aria-label="Bulan berikutnya">
+            ›
+          </button>
+        </div>
+        <div class="streak-cal-weekdays" aria-hidden="true">
+          <span>Min</span><span>Sen</span><span>Sel</span><span>Rab</span
+          ><span>Kam</span><span>Jum</span><span>Sab</span>
+        </div>
+        <div id="streakCalGrid" class="streak-cal-grid"></div>
+        <div class="streak-cal-legend">
+          <span class="legend-item"><i class="legend-dot is-on"></i> On (Aktif)</span>
+          <span class="legend-item"><i class="legend-dot is-skip"></i> Skip day</span>
+          <span class="legend-item"><i class="legend-dot is-today"></i> Hari ini</span>
+        </div>
+        <div class="modal-actions">
+          <button class="primary" data-close="streakOverlay">Done</button>
+        </div>
+      </div>
+    </div>
+
     <div class="toast" id="toast"></div>
     <section id="printReport" class="print-report" aria-hidden="true"></section>
 
-    <script src="app.js?v=17" defer></script>
+    <script src="app.js?v=27" defer></script>
   </body>
 </html>

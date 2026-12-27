@@ -4,7 +4,7 @@
   const POS_LABELS={noun:'Noun',adjective:'Adjective',verb:'Verb',adverb:'Adverb',preposition:'Preposition',pronoun:'Pronoun',conjunction:'Conjunction',phrase:'Phrase',other:'Other'};
   const POS_ID={noun:'kata benda',adjective:'kata sifat',verb:'kata kerja',adverb:'kata keterangan',preposition:'kata depan',pronoun:'kata ganti',conjunction:'kata hubung',phrase:'frasa atau ungkapan',other:'jenis kata lainnya'};
   const LEVELS={easy:{label:'Beginner',num:'01'},intermediate:{label:'Intermediate',num:'02'},advanced:{label:'Advanced',num:'03'}};
-  const state={db:null,config:null,bank:[],tatoebaPool:[],daily:[],vocabulary:[],sentences:[],quizzes:[],quizSession:null,selectedWord:null,selectedSentence:null,currentPage:'learn',apiBusy:false,rotationCycle:0,sentenceLoading:false,sentenceRequestPromise:null,profile:{name:'',avatar:''},streak:{current:0,longest:0,lastVisitDate:'',history:[]}};
+  const state={db:null,config:null,bank:[],tatoebaPool:[],daily:[],vocabulary:[],sentences:[],quizzes:[],quizSession:null,selectedWord:null,selectedSentence:null,currentPage:'learn',apiBusy:false,rotationCycle:0,sentenceLoading:false,sentenceRequestPromise:null,profile:{name:'',avatar:''},streak:{current:0,longest:0,lastVisitDate:'',history:[]},streakCalendar:{year:0,month:0},theme:{mode:'light',accent:'emerald'}};
   const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
   const escapeHTML=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const norm=s=>String(s||'').toLocaleLowerCase('en').replace(/[’‘]/g,"'").replace(/[^a-z0-9']/g,'').replace(/'s$/,'');
@@ -14,8 +14,9 @@
   function formatDate(date){return new Intl.DateTimeFormat('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric',timeZone:state.config?.timezone||'Asia/Jakarta'}).format(date);}
   function shortDate(value){if(!value)return '—';const d=new Date(value.length===10?value+'T12:00:00':value);return isNaN(d)?value:new Intl.DateTimeFormat('id-ID',{day:'numeric',month:'short',year:'numeric',timeZone:state.config?.timezone||'Asia/Jakarta'}).format(d);}
   function showToast(message){const el=$('#toast');el.textContent=message;el.classList.add('show');clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>el.classList.remove('show'),2800);}
-  function showOverlay(id){$('#'+id).classList.add('open');}
-  function closeOverlay(id){$('#'+id).classList.remove('open');}
+  let topOverlayZ=40;
+  function showOverlay(id){const el=$('#'+id);if(!el)return;el.style.zIndex=String(++topOverlayZ);el.classList.add('open');}
+  function closeOverlay(id){const el=$('#'+id);if(!el)return;el.classList.remove('open');el.style.zIndex='';}
   function setStatus(message,live=true){$('#statusText').textContent=message;$('#apiDot').className='dot'+(live?' live':' warn');}
   function setSentenceLoading(active,message='Mengambil materi kalimat…'){
     state.sentenceLoading=active;
@@ -96,7 +97,13 @@
     'a number of':{type:'Quantifier phrase',meaning:'sejumlah',components:[['a number','sejumlah'],['of','penghubung ke hal yang dihitung']]},
     'in case of':{type:'Prepositional phrase',meaning:'jika terjadi',components:[['in case','dalam keadaan atau kemungkinan'],['of','penghubung ke keadaan tersebut']]},
     'in charge of':{type:'Adjective phrase',meaning:'bertanggung jawab atas',components:[['in charge','bertanggung jawab'],['of','penghubung ke hal yang menjadi tanggung jawab']]},
-    'take part in':{type:'Verb phrase',meaning:'ikut serta',components:[['take part','ikut ambil bagian'],['in','penghubung ke kegiatan']]}
+    'take part in':{type:'Verb phrase',meaning:'ikut serta',components:[['take part','ikut ambil bagian'],['in','penghubung ke kegiatan']]},
+    'thank you':{type:'Expression phrase',meaning:'terima kasih',components:[['thank','berterima kasih'],['you','kamu / Anda']]},
+    'thanks a lot':{type:'Expression phrase',meaning:'terima kasih banyak',components:[['thanks','terima kasih'],['a lot','banyak']]},
+    'excuse me':{type:'Expression phrase',meaning:'permisi; maaf',components:[['excuse','maafkan'],['me','saya']]},
+    'the one':{type:'Pronoun phrase',meaning:'yang itu; orang atau hal yang dimaksud',components:[['the','penentu tertentu'],['one','satu pihak atau hal']]},
+    'the ones':{type:'Pronoun phrase',meaning:'yang itu (jamak)',components:[['the','penentu tertentu'],['ones','pihak atau hal-hal yang dimaksud']]},
+    'square root':{type:'Noun phrase',meaning:'akar kuadrat',components:[['square','kuadrat / pangkat dua'],['root','akar']]}
   };
   const PHRASE_VERB_FORMS={need:{forms:['need','needs','needed'],type:'Verb phrase · necessity',meaning:'perlu',synonyms:['have to','must']},have:{forms:['have','has','had'],type:'Verb phrase · obligation',meaning:'harus',synonyms:['need to','must']},learn:{forms:['learn','learns','learned','learnt','learning'],type:'Verb phrase · infinitive construction',meaning:'belajar untuk',synonyms:[]},want:{forms:['want','wants','wanted','wanting'],type:'Verb phrase · infinitive construction',meaning:'ingin',synonyms:['wish to','would like to']},try:{forms:['try','tries','tried','trying'],type:'Verb phrase · infinitive construction',meaning:'mencoba',synonyms:['attempt to']},plan:{forms:['plan','plans','planned','planning'],type:'Verb phrase · infinitive construction',meaning:'berencana',synonyms:['intend to']}};
   // Exact, reviewed translations for multi-word units. These are translations, not usage explanations.
@@ -142,18 +149,44 @@
   const PHRASAL_VERB_BASES=new Set(['get','go','come','take','make','give','put','keep','hold','set','turn','look','find','bring','carry','pick','work','break','call','check','clean','cut','drop','fall','fill','grow','hang','hurry','calm','slow','move','pass','pay','run','send','show','shut','sit','stand','start','stay','step','stop','switch','talk','throw','try','wake','walk','wash','watch','wear','write','arrive','return','head']);
   const STATE_LINKING_VERBS=new Set(['get','become','feel','stay','keep','turn','grow']);
   const STATE_ADJECTIVES=new Set(['ready','lost','married','dressed','tired','angry','hurt','stuck','bored','excited','worried','better','worse','dark','cold','warm','quiet','busy','hungry','sick','wet','dry','late','early']);
+  const STATE_PREPOSITIONS=new Set(['in','on','at','by','for','under','without']);
+  const NON_BASE_VERBS=new Set(['am','is','are','was','were','been','being','has','had','does','did','went','gone','saw','seen','made','found','left','felt','kept','held','told','built','chose','chosen','rose','risen','drove','driven','took','taken','gave','given','grew','grown','knew','known','spoke','spoken','ate','eaten','wrote','written','bought','brought','thought','taught','learnt','ran','sat','stood','heard','meant','met','began','begun','drank','drunk','slept','sang','sung','flew','flown','came','got','gotten','can','could','may','might','must','shall','should','will','would']);
+  const DEGREE_ADVERBS=new Set(['too','very','so','quite','rather','extremely','really','pretty','fairly','highly','deeply','completely','totally','absolutely','incredibly','especially','particularly','slightly','somewhat']);
+  const DEGREE_QUANTIFIERS=new Set(['many','much','few','little','far','long','late','early','fast','hard','well','often','soon']);
+  const CONTRACTION_BASES=new Set(['he','she','it','that','there','here','what','who','where','when','how','why','let']);
+  const POSSESSIVE_NON_NOUNS=new Set(['a','an','the','not','been','being','going','got','getting','very','so','too','quite','always','never','just','already','still','here','there','in','on','at','to','for','from','with','by','as','about','into','over','under','up','down','out','off','and','or','but']);
+  const PRENOMINAL_MODIFIERS=new Set(['only','same','next','last','first','second','third','other','own','whole','entire','main','major','minor','single','double','final','initial','current','previous','following','former','latter','original','local','global','public','private','general','special','specific','common','usual','normal','regular','real','true','false','wrong','best','better','worst','worse','extra','free','full','empty','exact','mere','sheer','upper','lower','inner','outer','top','bottom','front','back','middle','central','early','late']);
   function verbLemmaForPhrase(token){
     const irregular={getting:'get',got:'get',gotten:'get',going:'go',went:'go',gone:'go',coming:'come',came:'come',taking:'take',took:'take',taken:'take',making:'make',made:'make',giving:'give',gave:'give',given:'give',putting:'put',keeping:'keep',kept:'keep',holding:'hold',held:'hold',setting:'set',running:'run',ran:'run',sitting:'sit',sat:'sit',standing:'stand',stood:'stand',waking:'wake',woke:'wake',woken:'wake',falling:'fall',fell:'fall',fallen:'fall',growing:'grow',grew:'grow',grown:'grow',becoming:'become',became:'become',bringing:'bring',brought:'bring',sending:'send',sent:'send',breaking:'break',broke:'break',broken:'break',hanging:'hang',hung:'hang',writing:'write',wrote:'write',written:'write',throwing:'throw',threw:'throw',thrown:'throw',showing:'show',showed:'show',shown:'show',paying:'pay',paid:'pay',trying:'try',tried:'try',hurrying:'hurry',hurried:'hurry',carrying:'carry',carried:'carry',staying:'stay',stayed:'stay',arriving:'arrive',arrived:'arrive',returning:'return',returned:'return',heading:'head',headed:'head',moving:'move',moved:'move',turning:'turn',turned:'turn',looking:'look',looked:'look',feeling:'feel',felt:'feel',leaving:'leave',left:'leave'};
     return irregular[token]||guessLemma(token);
   }
   function getPhraseMatchAt(words,index,w){
     const take=(count,kind,phraseType='')=>({count,kind,phraseType});
-    // Possessive relationship units: "husband's brother", "my husband's brother".
-    const possessivePrefixes=new Set(['my','your','his','her','our','their','the']);
-    const ownerIndex=possessivePrefixes.has(w[index])?index+1:index;
+    const determiners=new Set(['the','a','an','this','that','these','those','my','your','his','her','its','our','their']);
+    const isLikelyVerbToken=tok=>{
+      if(!tok)return false;
+      if(POS_WORDS?.verb?.has(tok)||POS_WORDS?.verb?.has(guessLemma(tok)))return true;
+      return /(?:ing|ed|ify|ize|ise)$/.test(tok)&&!COMMON_ADJECTIVE_GLOSSES[tok]&&!POS_WORDS?.adjective?.has(tok);
+    };
+    const isLikelyAdjective=(tok,nextTok)=>{
+      if(!tok||!nextTok)return false;
+      const nextReserved=new Set([...determiners,'and','or','but','to','of','in','on','at','for','from','with','by','is','are','was','were','will','would','can','could','should','has','have','had']);
+      if(nextReserved.has(nextTok)||POS_WORDS?.preposition?.has(nextTok)||POS_WORDS?.conjunction?.has(nextTok)||POS_WORDS?.pronoun?.has(nextTok)||isLikelyVerbToken(nextTok))return false;
+      if(COMMON_ADJECTIVE_GLOSSES[tok]||POS_WORDS?.adjective?.has(tok)||PRENOMINAL_MODIFIERS.has(tok))return true;
+      if(tok.includes('-')&&!COMMON_NOUN_GLOSSES[tok])return true;
+      return /(?:ous|ful|less|able|ible|ive|ic|ish|ary|layered|colored|shaped|sized)$/.test(tok);
+    };
+    // Possessive units: "France's currency", "husband's brother", "my husband's brother", "the company's new policy".
+    const ownerIndex=determiners.has(w[index])?index+1:index;
     const ownerToken=w[ownerIndex]||'';
-    const kinshipToken=w[ownerIndex+1]||'';
-    if(/^[a-z]+['’]s$/.test(ownerToken)&&KINSHIP_GLOSSES[kinshipToken])return take(ownerIndex-index+2,'possessive-kinship','Possessive noun phrase');
+    const ownerBase=ownerToken.replace(/['’]s$/,'');
+    const afterOwner=w[ownerIndex+1]||'';
+    if(/^[a-z]+['’]s$/.test(ownerToken)&&!CONTRACTION_BASES.has(ownerBase)&&afterOwner&&!POSSESSIVE_NON_NOUNS.has(afterOwner)&&!POS_WORDS?.pronoun?.has(afterOwner)&&!POS_WORDS?.preposition?.has(afterOwner)&&!POS_WORDS?.conjunction?.has(afterOwner)&&!isLikelyVerbToken(afterOwner)){
+      let end=ownerIndex+1;
+      if(isLikelyAdjective(afterOwner,w[end+1]))end++;
+      if(KINSHIP_GLOSSES[w[end]]&&!isLikelyAdjective(afterOwner,w[end+1]))return take(end-index+1,'possessive-kinship','Possessive noun phrase');
+      return take(end-index+1,'possessive-phrase','Possessive noun phrase');
+    }
     if(w[index]==='would'&&w[index+1]==='like'&&w[index+2]==='to')return take(3,'would like to','Polite verb phrase');
     if(w[index]==='there'&&['is','are','was','were'].includes(w[index+1]))return take(2,'there-be','Existential construction');
     if(PHRASE_AUX_FORMS.has(w[index])&&w[index+1]==='able'&&w[index+2]==='to')return take(3,'be able to','Ability phrase');
@@ -168,30 +201,60 @@
     for(const phrase of COLLOCATION_PHRASES){
       const parts=phrase.split(' ');if(parts.every((part,j)=>w[index+j]===part))return take(parts.length,'collocation','Prepositional phrase');
     }
+    // Degree adverb + adjective/quantifier (e.g. "too small", "very good", "so many") or adjective + "enough".
+    const nextW=w[index+1]||'';
+    if(DEGREE_ADVERBS.has(w[index])&&nextW){
+      const isAdjWord=!!COMMON_ADJECTIVE_GLOSSES[nextW]||POS_WORDS?.adjective?.has(nextW)||DEGREE_QUANTIFIERS.has(nextW)||/(?:ous|ful|less|able|ible|ive|ic|ish|ary|ent|ant)$/.test(nextW);
+      if(isAdjWord)return take(2,'degree-adj','Adjective phrase');
+    }
+    if(nextW==='enough'&&(COMMON_ADJECTIVE_GLOSSES[w[index]]||POS_WORDS?.adjective?.has(w[index])||POS_WORDS?.adverb?.has(w[index])||DEGREE_QUANTIFIERS.has(w[index]))){
+      return take(2,'degree-adj','Adjective phrase');
+    }
+    // To-infinitive: "to learn", "to solve", "to understand", "to be", "to organize" (excluding prepositional "to + determiner/pronoun/noun").
+    if(w[index]==='to'&&nextW){
+      const nextRaw=words[index+1]?.value||'';
+      const isMidSentenceProper=index>0&&/^[A-Z]/.test(nextRaw);
+      const isBaseVerb=(POS_WORDS?.verb?.has(nextW)||/(?:ize|ise|ify|ate)$/.test(nextW))&&!NON_BASE_VERBS.has(nextW)&&!/(?:ing|ed)$/.test(nextW)&&guessLemma(nextW)===nextW;
+      if(!isMidSentenceProper&&!determiners.has(nextW)&&!POS_WORDS?.pronoun?.has(nextW)&&isBaseVerb){
+        return take(2,'to-infinitive','Infinitive verb phrase');
+      }
+    }
+    // General preposition + bare state/abstract noun (e.g. "in use", "on hold", "under control", "for sale", "at fault").
+    if(STATE_PREPOSITIONS.has(w[index])&&nextW){
+      const nextRaw=words[index+1]?.value||'';
+      const isMidSentenceProper=index>0&&/^[A-Z]/.test(nextRaw);
+      const thirdW=w[index+2]||'';
+      const thirdIsBoundary=!thirdW||POS_WORDS?.preposition?.has(thirdW)||POS_WORDS?.conjunction?.has(thirdW)||POS_WORDS?.adverb?.has(thirdW)||POS_WORDS?.pronoun?.has(thirdW)||isLikelyVerbToken(thirdW)||DIRECTIONAL_PARTICLES.has(thirdW)||PHRASAL_PARTICLES.has(thirdW);
+      const auxVerbs=new Set(['am','is','are','was','were','be','been','being','has','have','had','do','does','did','can','could','will','would','shall','should','may','might','must']);
+      const nextIsExcluded=determiners.has(nextW)||POS_WORDS?.pronoun?.has(nextW)||POS_WORDS?.preposition?.has(nextW)||POS_WORDS?.conjunction?.has(nextW)||POS_WORDS?.adverb?.has(nextW)||auxVerbs.has(nextW)||/(?:ing|ed|ly)$/.test(nextW);
+      const nextIsSingularOrMass=!nextW.endsWith('s')||/(?:ss|us|is)$/.test(nextW);
+      if(!isMidSentenceProper&&!nextIsExcluded&&nextIsSingularOrMass&&thirdIsBoundary&&nextW.length>1){
+        return take(2,'collocation','Prepositional phrase');
+      }
+    }
     // General verb + directional/state collocation rule (e.g. "getting home", "get ready", "come back", "wake up").
     const vLemma=verbLemmaForPhrase(w[index]);
-    const nextW=w[index+1]||'';
     if(PHRASAL_VERB_BASES.has(vLemma)&&(DIRECTIONAL_PARTICLES.has(nextW)||PHRASAL_PARTICLES.has(nextW))){
       return take(2,'verb-collocation','Verb phrase');
     }
     if(STATE_LINKING_VERBS.has(vLemma)&&STATE_ADJECTIVES.has(nextW)){
       return take(2,'verb-state','Verb phrase');
     }
-    // Group a determiner with its complete noun phrase so articles are never
-    // presented as isolated vocabulary (e.g. "the author", "the right answer").
-    const determiners=new Set(['the','a','an','this','that','these','those','my','your','his','her','our','their']);
+    // Group a determiner with its complete noun phrase (including compound nouns like "the square root").
     if(!determiners.has(w[index]))return null;
-    const isLikelyAdjective=(tok,nextTok)=>{
-      if(!tok||!nextTok)return false;
-      const nextReserved=new Set([...determiners,'and','or','but','to','of','in','on','at','for','from','with','by','is','are','was','were','will','would','can','could','should','has','have','had']);
-      if(nextReserved.has(nextTok)||POS_WORDS?.preposition?.has(nextTok)||POS_WORDS?.conjunction?.has(nextTok)||POS_WORDS?.verb?.has(nextTok))return false;
-      if(COMMON_ADJECTIVE_GLOSSES[tok]||POS_WORDS?.adjective?.has(tok))return true;
-      if(tok.includes('-')&&!COMMON_NOUN_GLOSSES[tok])return true;
-      return /(?:ous|ful|less|able|ible|ive|ic|ish|ary|layered|colored|shaped|sized)$/.test(tok);
+    const isCompoundModifier=(tok,nextTok)=>{
+      if(!tok||!nextTok||nextTok.length<=1)return false;
+      const nonNoun=new Set([...determiners,'and','or','but','to','of','in','on','at','for','from','with','by','that','which','who','whom','whose','where','when','why','how','not','no','yes','too','also','only','just','even','very','quite','so']);
+      if(nonNoun.has(tok)||nonNoun.has(nextTok))return false;
+      if(DIRECTIONAL_PARTICLES.has(nextTok)||PHRASAL_PARTICLES.has(nextTok)||DIRECTIONAL_PARTICLES.has(tok)||PHRASAL_PARTICLES.has(tok))return false;
+      if(POS_WORDS?.preposition?.has(nextTok)||POS_WORDS?.conjunction?.has(nextTok)||POS_WORDS?.pronoun?.has(nextTok)||POS_WORDS?.adverb?.has(nextTok))return false;
+      if(isLikelyVerbToken(nextTok)||COMMON_ADJECTIVE_GLOSSES[nextTok]||POS_WORDS?.adjective?.has(nextTok))return false;
+      if(POS_WORDS?.preposition?.has(tok)||POS_WORDS?.conjunction?.has(tok)||POS_WORDS?.pronoun?.has(tok)||POS_WORDS?.adverb?.has(tok)||isLikelyVerbToken(tok))return false;
+      return true;
     };
     let j=index+1,modifierCount=0;
     while(j<w.length&&modifierCount<4){
-      if(COMMON_ADJECTIVE_GLOSSES[w[j]]||isLikelyAdjective(w[j],w[j+1])){j++;modifierCount++;continue;}
+      if(COMMON_ADJECTIVE_GLOSSES[w[j]]||isLikelyAdjective(w[j],w[j+1])||isCompoundModifier(w[j],w[j+1])){j++;modifierCount++;continue;}
       if(w[j]==='and'&&(COMMON_ADJECTIVE_GLOSSES[w[j+1]]||isLikelyAdjective(w[j+1],w[j+2]))){j+=2;modifierCount++;continue;}
       break;
     }
@@ -398,8 +461,38 @@
   function sentenceAttribution(s){if(s.source!=='tatoeba')return '<div class="sentence-source">Curated local sentence bank</div>';const sourceLink=s.sourceUrl||`https://tatoeba.org/en/sentences/show/${encodeURIComponent(s.sourceSentenceId||'')}`;const author=escapeHTML(s.sourceAuthor||'Tatoeba contributor');const license=escapeHTML(s.sourceLicense||'License not supplied');const translationAuthor=escapeHTML(s.translationAuthor||'Contributor not supplied');const translationLicense=escapeHTML(s.translationLicense||'License not supplied');const translationLink=s.translationUrl?` · <a href="${escapeHTML(s.translationUrl)}" target="_blank" rel="noopener noreferrer">translation source</a>`:'';return `<div class="sentence-source">Source: <a href="${escapeHTML(sourceLink)}" target="_blank" rel="noopener noreferrer">Tatoeba #${escapeHTML(s.sourceSentenceId)}</a> · sentence by ${author} · ${license}<br>Indonesian translation by ${translationAuthor} · ${translationLicense}${translationLink}</div>`;}
   function renderLessons(){const grid=$('#lessonGrid');grid.innerHTML=state.daily.map((s,i)=>`<article class="lesson-card ${s.level}"><div class="card-top"><span class="level ${s.level}">${levelLabel(s.level)}</span><span class="topic">${escapeHTML(s.topic||'Daily practice')}</span><span class="level-no">${LEVELS[s.level]?.num||String(i+1).padStart(2,'0')}</span></div><p class="sentence">${renderSentence(s.text,s.text)}</p><div class="translation"><span class="translation-label">Arti kalimat</span>${escapeHTML(s.translation)}</div>${sentenceAttribution(s)}<div class="card-footer"><span>Setiap kata dapat dibuka · ${tokenize(s.text).filter(x=>/^[A-Za-z0-9]/.test(x)).length} words · ${s.posCoverage??detectPartsOfSpeech(s.text).length}/7 categories</span><div class="tiny-actions"><button data-speak="${i}" title="Listen" aria-label="Listen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 10v4h4l5 4V6l-5 4H4z"/><path d="M16 9a5 5 0 0 1 0 6M18.5 6.5a9 9 0 0 1 0 11"/></svg></button><button data-review="${i}" title="Review sentence" aria-label="Review sentence"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21z"/><path d="M4 5.5V21"/></svg></button></div></div></article>`).join('');}
   function renderStats(){$('#statWords').textContent=state.vocabulary.length;$('#statSentences').textContent=state.sentences.length;$('#statDays').textContent=new Set(state.sentences.map(s=>s.date).filter(Boolean)).size;const recent=[...state.vocabulary].sort((a,b)=>(b.lastSeen||'').localeCompare(a.lastSeen||'')).slice(0,4);$('#recentWords').innerHTML=recent.length?recent.map(v=>`<div class="recent-row"><div><div class="recent-word">${escapeHTML(v.word)}</div><div class="meaning">${escapeHTML(v.meaning||'Meaning not available')}</div></div><span class="pos-tag">${escapeHTML(POS_LABELS[v.partOfSpeech]||'Other')}</span></div>`).join(''):'<div class="empty"><strong>Your collection starts here</strong>Klik kata atau frasa di kalimat untuk mulai mengumpulkan kosakata.</div>';}
-  function renderVocab(){const q=$('#vocabSearch').value.trim().toLowerCase(),pos=$('#posFilter').value;const list=[...state.vocabulary].filter(v=>(pos==='all'||v.partOfSpeech===pos)&&(String(v.word).toLowerCase().includes(q)||String(v.meaning).toLowerCase().includes(q))).sort((a,b)=>(b.lastSeen||'').localeCompare(a.lastSeen||''));$('#vocabCount').textContent=`${list.length} ${list.length===1?'entry':'entries'}`;$('#vocabList').innerHTML=list.length?list.map(v=>`<article class="vocab-item" data-vocab-key="${escapeHTML(v.key)}"><div class="vocab-line"><span class="vocab-word">${escapeHTML(v.word)}</span><span class="pos-tag">${escapeHTML(POS_LABELS[v.partOfSpeech]||'Other')}</span></div><div class="meaning">${escapeHTML(v.meaning||'Meaning unavailable')}</div><div class="meta">${(v.synonyms||[]).length} synonyms · ${v.contexts?.length||0} context(s) · Opened ${escapeHTML(shortDate(v.lastSeen))}</div></article>`).join(''):'<div class="empty"><strong>No vocabulary found</strong>Kata dan frasa yang kamu buka akan tersimpan di sini.</div>';}
-  function renderSentences(){const q=$('#sentenceSearch').value.trim().toLowerCase(),level=$('#levelFilter').value;const list=[...state.sentences].filter(s=>(level==='all'||s.level===level)&&(`${s.text} ${s.translation} ${s.topic||''}`).toLowerCase().includes(q)).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.createdAt||'').localeCompare(a.createdAt||''));$('#sentenceCount').textContent=`${list.length} ${list.length===1?'sentence':'sentences'}`;$('#sentenceList').innerHTML=list.length?list.map(s=>`<article class="sentence-item" data-sentence-id="${escapeHTML(s.id)}"><div class="vocab-line"><span class="level ${s.level}">${levelLabel(s.level)}</span><span class="meta">${escapeHTML(shortDate(s.date))}</span></div><div class="sentence-preview">${escapeHTML(s.text)}</div><div class="sentence-translation">${escapeHTML(s.translation||'Terjemahan belum tersedia.')}</div>${sentenceAttribution(s)}<div class="meta-row"><span>${escapeHTML(s.topic||s.source||'Sentence')}</span><span>Open review →</span></div></article>`).join(''):'<div class="empty"><strong>No saved sentences yet</strong>Materi harian akan otomatis masuk ke Sentence Collection.</div>';}
+  function renderVocab(){
+    const today=localDate();
+    const totalCount=state.vocabulary.length;
+    const todayCount=state.vocabulary.filter(v=>localDateOf(v.firstSeen)===today).length;
+    const totalEl=$('#vocabTotalCount'),todayEl=$('#vocabTodayCount'),todayNoteEl=$('#vocabTodayNote');
+    if(totalEl)totalEl.textContent=String(totalCount);
+    if(todayEl)todayEl.textContent=`+${todayCount}`;
+    if(todayNoteEl)todayNoteEl.textContent=todayCount?`${todayCount} kosakata baru ditambahkan hari ini`:'Belum ada kosakata baru hari ini';
+    const q=$('#vocabSearch').value.trim().toLowerCase(),pos=$('#posFilter').value;
+    const list=[...state.vocabulary].filter(v=>(pos==='all'||v.partOfSpeech===pos)&&(String(v.word).toLowerCase().includes(q)||String(v.meaning).toLowerCase().includes(q))).sort((a,b)=>(b.lastSeen||'').localeCompare(a.lastSeen||''));
+    $('#vocabCount').textContent=`${list.length} ${list.length===1?'entry':'entries'}${q||pos!=='all'?` (dari ${totalCount} total)`:''}`;
+    $('#vocabList').innerHTML=list.length?list.map(v=>{
+      const isAddedToday=localDateOf(v.firstSeen)===today;
+      return `<article class="vocab-item${isAddedToday?' is-today':''}" data-vocab-key="${escapeHTML(v.key)}"><div class="vocab-line"><span class="vocab-word">${escapeHTML(v.word)}</span><span class="badge-group">${isAddedToday?'<span class="today-badge">Hari ini</span>':''}<span class="pos-tag">${escapeHTML(POS_LABELS[v.partOfSpeech]||'Other')}</span></span></div><div class="meaning">${escapeHTML(v.meaning||'Meaning unavailable')}</div><div class="meta">${(v.synonyms||[]).length} synonyms · ${v.contexts?.length||0} context(s) · Opened ${escapeHTML(shortDate(v.lastSeen))}</div></article>`;
+    }).join(''):'<div class="empty"><strong>No vocabulary found</strong>Kata dan frasa yang kamu buka akan tersimpan di sini.</div>';
+  }
+  function renderSentences(){
+    const today=localDate();
+    const totalCount=state.sentences.length;
+    const todayCount=state.sentences.filter(s=>s.date===today||s.lastUsedDate===today).length;
+    const totalEl=$('#sentenceTotalCount'),todayEl=$('#sentenceTodayCount'),todayNoteEl=$('#sentenceTodayNote');
+    if(totalEl)totalEl.textContent=String(totalCount);
+    if(todayEl)todayEl.textContent=`+${todayCount}`;
+    if(todayNoteEl)todayNoteEl.textContent=todayCount?`${todayCount} kalimat dipelajari hari ini`:'Belum ada kalimat baru hari ini';
+    const q=$('#sentenceSearch').value.trim().toLowerCase(),level=$('#levelFilter').value;
+    const list=[...state.sentences].filter(s=>(level==='all'||s.level===level)&&(`${s.text} ${s.translation} ${s.topic||''}`).toLowerCase().includes(q)).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.createdAt||'').localeCompare(a.createdAt||''));
+    $('#sentenceCount').textContent=`${list.length} ${list.length===1?'sentence':'sentences'}${q||level!=='all'?` (dari ${totalCount} total)`:''}`;
+    $('#sentenceList').innerHTML=list.length?list.map(s=>{
+      const isAddedToday=s.date===today||s.lastUsedDate===today;
+      return `<article class="sentence-item${isAddedToday?' is-today':''}" data-sentence-id="${escapeHTML(s.id)}"><div class="vocab-line"><span class="badge-group"><span class="level ${s.level}">${levelLabel(s.level)}</span>${isAddedToday?'<span class="today-badge">Hari ini</span>':''}</span><span class="meta">${escapeHTML(shortDate(s.date))}</span></div><div class="sentence-preview">${escapeHTML(s.text)}</div><div class="sentence-translation">${escapeHTML(s.translation||'Terjemahan belum tersedia.')}</div>${sentenceAttribution(s)}<div class="meta-row"><span>${escapeHTML(s.topic||s.source||'Sentence')}</span><span>Open review →</span></div></article>`;
+    }).join(''):'<div class="empty"><strong>No saved sentences yet</strong>Materi harian akan otomatis masuk ke Sentence Collection.</div>';
+  }
 
   const FUNCTION_WORDS={the:['the','other','penentu nomina tertentu; biasanya tidak diterjemahkan secara terpisah'],there:['there','adverb','sana'],a:['a','other','sebuah / seorang'],an:['an','other','sebuah / seorang'],and:['and','conjunction','dan'],but:['but','conjunction','tetapi'],or:['or','conjunction','atau'],although:['although','conjunction','meskipun'],because:['because','conjunction','karena'],while:['while','conjunction','sementara'],if:['if','conjunction','jika'],unless:['unless','conjunction','kecuali jika'],when:['when','conjunction','ketika'],after:['after','preposition','setelah'],before:['before','preposition','sebelum'],as:['as','conjunction','sebagaimana / ketika'],yet:['yet','conjunction','namun'],although:['although','conjunction','meskipun'],to:['to','preposition','ke / untuk'],of:['of','preposition','dari'],in:['in','preposition','di / dalam'],on:['on','preposition','di atas / pada'],at:['at','preposition','di / pada'],for:['for','preposition','untuk'],from:['from','preposition','dari'],with:['with','preposition','dengan'],by:['by','preposition','oleh / di dekat'],under:['under','preposition','di bawah'],over:['over','preposition','di atas'],above:['above','preposition','di atas'],across:['across','preposition','melintasi'],through:['through','preposition','melalui'],behind:['behind','preposition','di belakang'],beside:['beside','preposition','di samping'],near:['near','preposition','dekat'],into:['into','preposition','ke dalam'],toward:['toward','preposition','menuju'],beneath:['beneath','preposition','di bawah'],around:['around','preposition','di sekitar'],along:['along','preposition','di sepanjang'],during:['during','preposition','selama'],our:['our','pronoun','milik kami / kita'],my:['my','pronoun','milik saya'],your:['your','pronoun','milikmu'],his:['his','pronoun','miliknya (laki-laki)'],her:['her','pronoun','dia / miliknya (perempuan)'],their:['their','pronoun','milik mereka'],its:['its','pronoun','miliknya (benda/hewan)'],i:['I','pronoun','saya'],we:['we','pronoun','kami / kita'],you:['you','pronoun','kamu / kalian'],he:['he','pronoun','dia (laki-laki)'],she:['she','pronoun','dia (perempuan)'],they:['they','pronoun','mereka'],it:['it','pronoun','itu'],me:['me','pronoun','saya'],us:['us','pronoun','kami / kita'],him:['him','pronoun','dia (laki-laki)'],them:['them','pronoun','mereka'],this:['this','pronoun','ini'],that:['that','pronoun','itu'],these:['these','pronoun','ini (jamak)'],those:['those','pronoun','itu (jamak)'],are:['be','verb','adalah'],is:['be','verb','adalah'],am:['be','verb','adalah'],was:['be','verb','dulu adalah'],were:['be','verb','dulu adalah'],be:['be','verb','menjadi'],been:['be','verb','telah menjadi'],being:['be','verb','sedang menjadi']};
   const POS_SYNONYM_FALLBACK={happy:['glad','cheerful','pleased'],sad:['unhappy','sorrowful','downcast'],big:['large','huge','enormous'],small:['little','tiny','miniature'],quick:['rapid','swift','fast'],careful:['cautious','attentive','thorough'],beautiful:['lovely','attractive','pretty'],important:['significant','essential','crucial'],difficult:['hard','challenging','complex'],easy:['simple','effortless','straightforward'],brave:['courageous','bold','fearless'],clever:['smart','intelligent','bright'],quiet:['silent','peaceful','calm'],kind:['friendly','generous','considerate'],begin:['start','commence','initiate'],help:['assist','aid','support'],show:['display','reveal','present'],make:['create','produce','build'],find:['discover','locate','detect'],look:['watch','observe','view'],move:['shift','travel','proceed'],say:['state','declare','remark'],walk:['stroll','amble','stride'],repair:['fix','restore','mend'],want:['wish','desire','would like'],carefully:['cautiously','attentively','meticulously'],quickly:['rapidly','swiftly','promptly'],calmly:['peacefully','quietly','composedly']};
@@ -534,15 +627,6 @@
     }else if(PHRASE_FIXED[normalized]){
       const rule=PHRASE_FIXED[normalized];type=rule.type;meaning=rule.meaning;components=rule.components.map(([word,gloss])=>component(word,gloss));
       const phraseSynonyms={'because of':['due to','owing to'],'instead of':['rather than'],'look after':['care for','take care of'],'look for':['search for'],'find out':['discover'],'give up':['quit'],'as well as':['in addition to'],'even though':['although'],'for example':['for instance'],'for instance':['for example'],'in order to':['so as to'],'as soon as':['immediately after'],'in addition to':['besides'],'in charge of':['responsible for'],'take part in':['participate in'],'on the other hand':['conversely']};synonyms=phraseSynonyms[normalized]||[];
-    }else if(parts.length>=2){
-      const determiners=new Set(['the','a','an','this','that','these','those','my','your','his','her','our','their']);
-      const det=parts[0],noun=parts.at(-1),nounData=COMMON_NOUN_GLOSSES[noun];if(!determiners.has(det)||!nounData)return null;
-      const adjectives=parts.slice(1,-1).filter(adj=>adj!=='and');if(adjectives.some(adj=>!COMMON_ADJECTIVE_GLOSSES[adj]))return null;
-      type='Noun phrase';const nounId=nounData[0],modifier=adjectives.map(adj=>COMMON_ADJECTIVE_GLOSSES[adj]).join(' dan ');
-      const descriptive=modifier?`${nounId} ${modifier}`:nounId;
-      const articles={the:nounData[1]==='person'?`sang ${descriptive}`:nounData[1]==='group'?`para ${descriptive}`:`${descriptive} itu`,a:`${nounData[1]==='person'?'seorang':'sebuah'} ${descriptive}`,an:`${nounData[1]==='person'?'seorang':'sebuah'} ${descriptive}`,this:`${descriptive} ini`,that:`${descriptive} itu`,these:`${descriptive} ini`,those:`${descriptive} itu`,my:`${descriptive} saya`,your:`${descriptive} kamu`,his:`${descriptive} miliknya`,her:`${descriptive} miliknya`,our:`${descriptive} kami/kita`,their:`${descriptive} mereka`};meaning=articles[det]||descriptive;
-      const determinerMeanings={the:'penanda nomina tertentu; sering diterjemahkan sebagai “itu” atau dihilangkan sesuai konteks',a:'artikel untuk satu orang atau benda yang belum ditentukan',an:'artikel untuk satu orang atau benda yang belum ditentukan',this:'penunjuk untuk sesuatu yang dekat: “ini”',that:'penunjuk untuk sesuatu yang lebih jauh: “itu”',these:'penunjuk jamak untuk sesuatu yang dekat',those:'penunjuk jamak untuk sesuatu yang lebih jauh',my:'penanda kepemilikan: “saya”',your:'penanda kepemilikan: “kamu”',his:'penanda kepemilikan: “miliknya”',her:'penanda kepemilikan: “miliknya”',our:'penanda kepemilikan: “kami/kita”',their:'penanda kepemilikan: “mereka”'};
-      components=[component(det,determinerMeanings[det]||'penentu nomina','other'),...adjectives.map(adj=>component(adj,COMMON_ADJECTIVE_GLOSSES[adj],'adjective')),component(noun,nounId,'noun')];
     }else return null;
     return {word:surface,lemma:normalized,partOfSpeech:'phrase',phraseType:type,meaning,synonyms,synonymNote:synonyms.length?'Sinonim frasa yang setara.':synonymNote,components:[],isPhrase:true,definitionEn:'',phonetic:'',audio:'',context,source:'Curated context-aware phrase glossary',apiEnriched:true,enrichmentVersion:ENRICHMENT_VERSION};
   }
@@ -599,10 +683,10 @@
     const phraseType=matchedPhrase?.phraseType||'Multi-word expression';
     const [bilingual,headDict]=await Promise.all([
       fetchBilingualDictionary(surface),
-      matchedPhrase?.kind==='noun-phrase'?fetchDictionary(surface.split(/\s+/).at(-1)||'',guessLemma(surface.split(/\s+/).at(-1)||'')):Promise.resolve(null)
+      (matchedPhrase?.kind==='noun-phrase'||matchedPhrase?.kind==='to-infinitive')?fetchDictionary(surface.split(/\s+/).at(-1)||'',guessLemma(surface.split(/\s+/).at(-1)||'')):Promise.resolve(null)
     ]);
     const meaning=bilingual.translated||bilingual.dictEntries?.[0]?.meaning||'';
-    const headMeaning=headDict?bestDictionaryMeaning(headDict,'noun'):{definition:'',synonyms:[]};
+    const headMeaning=headDict?bestDictionaryMeaning(headDict,matchedPhrase?.kind==='to-infinitive'?'verb':'noun'):{definition:'',synonyms:[]};
     const synonyms=(bilingual.dictEntries?.[0]?.reverseSynonyms||headMeaning.synonyms||[]).filter(x=>norm(x)!==norm(surface)).slice(0,6);
     return {word:surface,lemma:phraseNorm(surface),partOfSpeech:'phrase',phraseType,meaning:meaning||'Terjemahan belum tersedia.',synonyms,synonymNote:synonyms.length?'Padanan atau sinonim frasa dari kamus.':'Tidak ada sinonim langsung yang sudah diverifikasi untuk frasa ini.',components:[],isPhrase:true,definitionEn:headMeaning.definition||'',context,source:meaning?'Google Dictionary & Translate':'Local phrase fallback',apiEnriched:!!meaning,enrichmentVersion:ENRICHMENT_VERSION};
   }
@@ -758,11 +842,96 @@
       current=1;
     }
     const longest=Math.max(Number(saved.longest||0),current);
-    const history=[...new Set([...(Array.isArray(saved.history)?saved.history:[]),date])].sort().slice(-120);
+    const history=[...new Set([...(Array.isArray(saved.history)?saved.history:[]),date])].sort().slice(-365);
     state.streak={current,longest,lastVisitDate:date,history};
     await idbPut('meta',{key:'streak',...state.streak,updatedAt:new Date().toISOString()});
     renderProfileAndStreak();
     return state.streak;
+  }
+  function resolveThemeMode(mode){
+    if(mode==='system')return window.matchMedia?.('(prefers-color-scheme: dark)').matches?'dark':'light';
+    return mode==='dark'?'dark':'light';
+  }
+  function renderThemeControls(){
+    const mode=state.theme?.mode||'light',accent=state.theme?.accent||'emerald';
+    $$('[data-theme-mode]').forEach(btn=>btn.classList.toggle('active',btn.dataset.themeMode===mode));
+    $$('[data-accent-choice]').forEach(btn=>btn.classList.toggle('active',btn.dataset.accentChoice===accent));
+  }
+  function applyTheme(theme=state.theme){
+    const mode=theme?.mode||'light',accent=theme?.accent||'emerald';
+    const resolved=resolveThemeMode(mode);
+    document.documentElement.setAttribute('data-theme',resolved);
+    document.documentElement.setAttribute('data-theme-mode',mode);
+    document.documentElement.setAttribute('data-accent',accent);
+    const metaTheme=document.querySelector('meta[name="theme-color"]');
+    if(metaTheme)metaTheme.setAttribute('content',resolved==='dark'?'#0b1120':'#f7f8fa');
+    renderThemeControls();
+  }
+  async function loadTheme(){
+    let local={};
+    try{local=JSON.parse(localStorage.getItem('daily-english-theme')||'{}');}catch{}
+    const saved=await idbGet('meta','theme');
+    state.theme={
+      mode:saved?.mode||local?.mode||'light',
+      accent:saved?.accent||local?.accent||'emerald'
+    };
+    try{localStorage.setItem('daily-english-theme',JSON.stringify(state.theme));}catch{}
+    applyTheme(state.theme);
+  }
+  async function saveTheme(partial){
+    state.theme={...state.theme,...partial};
+    applyTheme(state.theme);
+    try{localStorage.setItem('daily-english-theme',JSON.stringify(state.theme));}catch{}
+    try{if(state.db)await idbPut('meta',{key:'theme',...state.theme,updatedAt:new Date().toISOString()});}catch(err){console.warn('Theme save to IndexedDB failed:',err);}
+  }
+  function renderStreakCalendar(){
+    const historySet=new Set(Array.isArray(state.streak?.history)?state.streak.history:[]);
+    const sortedHistory=[...historySet].sort();
+    const today=localDate();
+    const firstActiveDate=sortedHistory[0]||today;
+    const [todayY,todayM]=today.split('-').map(Number);
+    let year=state.streakCalendar.year||todayY;
+    let month=state.streakCalendar.month||todayM;
+    state.streakCalendar={year,month};
+
+    const currentEl=$('#streakCalCurrent'),longestEl=$('#streakCalLongest'),totalEl=$('#streakCalTotalDays');
+    if(currentEl)currentEl.textContent=String(state.streak?.current||0);
+    if(longestEl)longestEl.textContent=String(state.streak?.longest||0);
+    if(totalEl)totalEl.textContent=String(historySet.size);
+
+    const monthDate=new Date(Date.UTC(year,month-1,1,12,0,0));
+    const monthLabel=$('#streakCalMonthLabel');
+    if(monthLabel)monthLabel.textContent=new Intl.DateTimeFormat('id-ID',{month:'long',year:'numeric',timeZone:'UTC'}).format(monthDate);
+
+    const nextBtn=$('#streakCalNextBtn');
+    if(nextBtn)nextBtn.disabled=(year>todayY||(year===todayY&&month>=todayM));
+
+    const firstWeekday=new Date(Date.UTC(year,month-1,1)).getUTCDay();
+    const daysInMonth=new Date(Date.UTC(year,month,0)).getUTCDate();
+    const cells=[];
+    for(let i=0;i<firstWeekday;i++)cells.push('<div class="streak-cal-cell is-empty" aria-hidden="true"></div>');
+    for(let day=1;day<=daysInMonth;day++){
+      const iso=`${year}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+      const isToday=iso===today;
+      const isFuture=iso>today;
+      const isOn=historySet.has(iso);
+      const isSkip=!isOn&&!isFuture&&iso<today&&iso>=firstActiveDate;
+      const classes=['streak-cal-cell'];
+      if(isOn)classes.push('is-on');
+      else if(isSkip)classes.push('is-skip');
+      if(isToday)classes.push('is-today');
+      if(isFuture)classes.push('is-future');
+      const statusText=isOn?'On (Aktif)':isSkip?'Skip day':isFuture?'Mendatang':'Belum mulai';
+      cells.push(`<div class="${classes.join(' ')}" title="${escapeHTML(`${shortDate(iso)} · ${statusText}`)}"><span>${day}</span>${(isOn||isSkip)?'<i class="streak-cal-dot" aria-hidden="true"></i>':''}</div>`);
+    }
+    const grid=$('#streakCalGrid');
+    if(grid)grid.innerHTML=cells.join('');
+  }
+  function openStreakCalendar(){
+    const [y,m]=localDate().split('-').map(Number);
+    state.streakCalendar={year:y,month:m};
+    renderStreakCalendar();
+    showOverlay('streakOverlay');
   }
   function resizeImageToDataUrl(file,maxSize=160){
     return new Promise((resolve,reject)=>{
@@ -856,7 +1025,7 @@
     showToast('Semua data dan progres berhasil direset.');
   }
   async function openSettings(){
-    renderProviders();renderBankCount();$('#providerTestStatus').textContent='';
+    renderProviders();renderBankCount();renderThemeControls();$('#providerTestStatus').textContent='';
     const nameInput=$('#profileNameInput');if(nameInput)nameInput.value=state.profile?.name||'';
     renderAvatarEl($('#settingsAvatarPreview'),displayProfileName(),state.profile?.avatar||'');
     $('#removeProfilePhotoBtn')?.classList.toggle('hidden',!(state.profile?.avatar));
@@ -865,6 +1034,14 @@
 
   function bind(){
     $$('[data-page]').forEach(b=>b.addEventListener('click',()=>setPage(b.dataset.page)));$$('[data-goto]').forEach(b=>b.addEventListener('click',()=>setPage(b.dataset.goto)));$('#settingsBtn').addEventListener('click',openSettings);$('#sidebarProfileBtn')?.addEventListener('click',openSettings);
+    $('#sidebarStreak')?.addEventListener('click',e=>{e.stopPropagation();openStreakCalendar();});
+    $$('[data-open-streak]').forEach(el=>el.addEventListener('click',openStreakCalendar));
+    $('#streakCalPrevBtn')?.addEventListener('click',()=>{let {year,month}=state.streakCalendar;month-=1;if(month<1){month=12;year-=1;}state.streakCalendar={year,month};renderStreakCalendar();});
+    $('#streakCalNextBtn')?.addEventListener('click',()=>{let {year,month}=state.streakCalendar;month+=1;if(month>12){month=1;year+=1;}state.streakCalendar={year,month};renderStreakCalendar();});
+    $$('[data-theme-mode]').forEach(btn=>btn.addEventListener('click',()=>saveTheme({mode:btn.dataset.themeMode})));
+    $$('[data-accent-choice]').forEach(btn=>btn.addEventListener('click',()=>saveTheme({accent:btn.dataset.accentChoice})));
+    $$('[data-close]').forEach(btn=>btn.addEventListener('click',()=>closeOverlay(btn.dataset.close)));
+    window.matchMedia?.('(prefers-color-scheme: dark)').addEventListener?.('change',()=>{if(state.theme.mode==='system')applyTheme(state.theme);});
     $('#saveProfileBtn')?.addEventListener('click',async()=>{await saveProfile($('#profileNameInput')?.value||'',state.profile?.avatar||'');renderAvatarEl($('#settingsAvatarPreview'),displayProfileName(),state.profile?.avatar||'');showToast('Profil tersimpan.');});
     $('#uploadProfilePhotoBtn')?.addEventListener('click',()=>$('#profilePhotoInput')?.click());
     $('#profilePhotoInput')?.addEventListener('change',async e=>{const f=e.target.files?.[0];if(f){try{const dataUrl=await resizeImageToDataUrl(f);await saveProfile($('#profileNameInput')?.value||state.profile?.name||'',dataUrl);renderAvatarEl($('#settingsAvatarPreview'),displayProfileName(),dataUrl);$('#removeProfilePhotoBtn')?.classList.remove('hidden');showToast('Foto profil diperbarui.');}catch(err){showToast(err.message||'Gagal memuat foto.');}}e.target.value='';});
@@ -876,10 +1053,46 @@
     $('#exportBtn').addEventListener('click',exportData);$('#backupBtn').addEventListener('click',exportData);$('#exportSentencesBtn').addEventListener('click',()=>downloadFile(`daily-english-sentences-${localDate()}.json`,JSON.stringify(state.sentences,null,2),'application/json'));$('#importBtn').addEventListener('click',()=>$('#importFile').click());$('#resetAllDataBtn')?.addEventListener('click',resetAllData);$('#importFile').addEventListener('change',async e=>{const f=e.target.files?.[0];if(f)try{await importBackup(f);}catch(err){showToast('Import gagal: '+err.message);}e.target.value='';});$('#testProvidersBtn').addEventListener('click',testProviders);$('#resetRotationBtn').addEventListener('click',resetRotation);
     $('#startQuizBtn').addEventListener('click',startQuiz);$('#nextQuizBtn').addEventListener('click',nextQuiz);$('#newQuizBtn').addEventListener('click',()=>{state.quizSession=null;renderQuiz();startQuiz();});$('#reviewLatestQuizBtn').addEventListener('click',()=>{const r=state.quizSession?.record||state.quizzes[0];if(r)openQuizReview(r);});$('#quizOptions').addEventListener('click',e=>{const option=e.target.closest('[data-quiz-option]');if(option)answerQuiz(Number(option.dataset.quizOption));});
     $('#speakWordBtn').addEventListener('click',()=>{if(state.selectedWord?.audio){const audio=new Audio(state.selectedWord.audio.startsWith('//')?'https:'+state.selectedWord.audio:state.selectedWord.audio);audio.play().catch(()=>speak(state.selectedWord.word));}else if(state.selectedWord)speak(state.selectedWord.word);});$('#speakSentenceBtn').addEventListener('click',()=>state.selectedSentence&&speak(state.selectedSentence.text));
-    document.addEventListener('click',async e=>{const close=e.target.closest('[data-close]');if(close){closeOverlay(close.dataset.close);return;}if(e.target.classList.contains('overlay')){e.target.classList.remove('open');return;}const phrase=e.target.closest('[data-phrase]');if(phrase){openWord(phrase.dataset.phrase,phrase.dataset.context,true);return;}const word=e.target.closest('[data-word]');if(word){openWord(word.dataset.word,word.dataset.context,true);return;}const speakBtn=e.target.closest('[data-speak]');if(speakBtn){const s=state.daily[Number(speakBtn.dataset.speak)];if(s)speak(s.text);return;}const review=e.target.closest('[data-review]');if(review){const s=state.daily[Number(review.dataset.review)];if(s)showSentence(s);return;}const vocab=e.target.closest('[data-vocab-key]');if(vocab){const v=state.vocabulary.find(x=>x.key===vocab.dataset.vocabKey);if(v)await openWord(v.word,v.contexts?.at(-1)?.text||'',false);return;}const sent=e.target.closest('[data-sentence-id]');if(sent){const s=state.sentences.find(x=>x.id===sent.dataset.sentenceId);if(s)showSentence(s);return;}const quiz=e.target.closest('[data-quiz-id]');if(quiz){const record=state.quizzes.find(x=>x.id===quiz.dataset.quizId);if(record)openQuizReview(record);}});
+    document.addEventListener('click', async e => {
+      const target = e.target instanceof Element ? e.target : e.target?.parentElement;
+      if (!target) return;
+      const themeBtn = target.closest('.theme-mode-btn[data-theme-mode]');
+      if (themeBtn) { saveTheme({ mode: themeBtn.dataset.themeMode }); return; }
+      const accentBtn = target.closest('.accent-swatch[data-accent-choice]');
+      if (accentBtn) { saveTheme({ accent: accentBtn.dataset.accentChoice }); return; }
+      const close = target.closest('[data-close]');
+      if (close) { closeOverlay(close.dataset.close); return; }
+      if (target.classList.contains('overlay')) { target.classList.remove('open'); return; }
+      const phrase = target.closest('[data-phrase]');
+      if (phrase) { openWord(phrase.dataset.phrase, phrase.dataset.context, true); return; }
+      const word = target.closest('[data-word]');
+      if (word) { openWord(word.dataset.word, word.dataset.context, true); return; }
+      const speakBtn = target.closest('[data-speak]');
+      if (speakBtn) { const s = state.daily[Number(speakBtn.dataset.speak)]; if (s) speak(s.text); return; }
+      const review = target.closest('[data-review]');
+      if (review) { const s = state.daily[Number(review.dataset.review)]; if (s) showSentence(s); return; }
+      const vocab = target.closest('[data-vocab-key]');
+      if (vocab) {
+        const v = state.vocabulary.find(x => x.key === vocab.dataset.vocabKey);
+        if (v) await openWord(v.word, v.contexts?.at(-1)?.text || '', false);
+        return;
+      }
+      const sent = target.closest('[data-sentence-id]');
+      if (sent) {
+        if (target.closest('a')) return;
+        const s = state.sentences.find(x => x.id === sent.dataset.sentenceId);
+        if (s) showSentence(s);
+        return;
+      }
+      const quiz = target.closest('[data-quiz-id]');
+      if (quiz) {
+        const record = state.quizzes.find(x => x.id === quiz.dataset.quizId);
+        if (record) openQuizReview(record);
+      }
+    });
     document.addEventListener('keydown',e=>{if(e.key==='Escape')$$('.overlay.open').forEach(x=>x.classList.remove('open'));});
   }
 
-  async function loadApp(){setSentenceLoading(true,'Menyiapkan perpustakaan dan materi harian…');state.db=await openDB();await loadConfig();await loadBank();await loadProfile();await recordDailyVisit();state.vocabulary=await idbGetAll('vocabulary');await migrateLegacyBeVocabulary();await migrateReviewedVocabularyCards();await migrateStandaloneArticleCards();state.sentences=await idbGetAll('sentences');state.quizzes=await idbGetAll('quizzes');const cycle=await idbGet('meta','bankCycle');state.rotationCycle=Number(cycle?.value||0);$('#todayLabel').textContent=formatDate(new Date());await selectDailySet(false);renderLessons();renderStats();renderVocab();renderSentences();renderQuiz();renderBankCount();renderProfileAndStreak();}
+  async function loadApp(){setSentenceLoading(true,'Menyiapkan perpustakaan dan materi harian…');state.db=await openDB();await loadConfig();await loadTheme();await loadBank();await loadProfile();await recordDailyVisit();state.vocabulary=await idbGetAll('vocabulary');await migrateLegacyBeVocabulary();await migrateReviewedVocabularyCards();await migrateStandaloneArticleCards();state.sentences=await idbGetAll('sentences');state.quizzes=await idbGetAll('quizzes');const cycle=await idbGet('meta','bankCycle');state.rotationCycle=Number(cycle?.value||0);$('#todayLabel').textContent=formatDate(new Date());await selectDailySet(false);renderLessons();renderStats();renderVocab();renderSentences();renderQuiz();renderBankCount();renderProfileAndStreak();}
   bind();loadApp().catch(error=>{console.error(error);setSentenceLoading(false);setStatus(error.message,false);$('#lessonGrid').innerHTML=`<div class="empty"><strong>Daily sentences could not be loaded</strong>${escapeHTML(error.message)} Pastikan koneksi Tatoeba tersedia atau folder <code>data/sentences.json</code> ikut disalin sebagai cadangan.</div>`;});
 })();

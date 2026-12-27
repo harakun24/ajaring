@@ -1,0 +1,45 @@
+{
+  "version": 3,
+  "timezone": "Asia/Jakarta",
+  "providers": {
+    "dictionary": {
+      "enabled": true,
+      "name": "Free Dictionary API",
+      "baseUrl": "https://api.dictionaryapi.dev/api/v2/entries/en/",
+      "timeoutMs": 8000
+    },
+    "synonyms": {
+      "enabled": true,
+      "name": "Datamuse",
+      "baseUrl": "https://api.datamuse.com/words",
+      "timeoutMs": 7000
+    },
+    "translation": {
+      "enabled": true,
+      "name": "MyMemory",
+      "baseUrl": "https://api.mymemory.translated.net/get",
+      "source": "en",
+      "target": "id",
+      "timeoutMs": 8000
+    },
+    "sentences": {
+      "enabled": true,
+      "name": "Tatoeba API",
+      "baseUrl": "https://api.tatoeba.org/v1/sentences",
+      "language": "eng",
+      "translationLanguage": "ind",
+      "minWords": 8,
+      "maxWords": 35,
+      "limit": 300,
+      "timeoutMs": 16000,
+      "requireDirectTranslation": true,
+      "requireApproved": true
+    }
+  },
+  "daily": {
+    "sentencesPerDay": 3,
+    "avoidSimilarSentences": true,
+    "minPartsOfSpeech": 4,
+    "maxPartsOfSpeech": 7
+  }
+}
